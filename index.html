@@ -223,7 +223,25 @@ html.intro header .brand img{visibility:hidden}
   .nbtn{display:none}.nut .x{display:none}
 }
 .card{transition:box-shadow .3s}
-@media(max-width:600px){.nut{inset:8px;padding:16px 16px}.nut dl{font-size:14.5px;line-height:1.35}.nut h5{padding-right:40px}}
+.flip,.nut .x .xf{display:none}
+@media(max-width:600px){
+  .card{background:linear-gradient(170deg,#eef4e4 0%,#f6f8ee 48%,#e3edd3 100%);border-color:#d6e3c4;overflow:hidden;touch-action:pan-y}
+  .card .pic{background:none;border-radius:0;margin:-16px -16px 6px;aspect-ratio:1/.92}
+  .card .pic img{max-height:94%;max-width:92%}
+  .card .pic .gs[data-g=cback]{height:40%}.card .pic .gs[data-g=cfront]{height:26%}
+  .nbtn{display:none}.card.open .flip{display:none}
+  .flip{display:inline-flex;align-items:center;gap:6px;position:absolute;top:12px;right:12px;z-index:6;min-height:34px;padding:6px 12px 6px 10px;border:0;border-radius:999px;background:var(--green);color:var(--cream);font-family:inherit;font-weight:600;font-size:13px;line-height:1;box-shadow:0 4px 12px rgba(40,60,30,.18)}
+  .flip svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .nut,.grid.two .nut{inset:0;border-radius:18px;padding:24px 22px;justify-content:center}
+  .card.open .nut,.nut{clip-path:none}
+  .card.open .nut{visibility:visible}
+  .nut h5{font-size:24px;margin-bottom:14px}
+  .nut dl{font-size:16px;line-height:1.4}.nut :is(dt,dd){padding:9px 0}
+  .nut .x{width:auto;height:34px;top:12px;right:12px;padding:0 12px 0 10px;border-radius:999px;background:var(--yellow);color:var(--green);display:inline-flex;align-items:center;font-family:inherit;font-weight:600;font-size:13px;line-height:1}
+  .nut .x .xc{display:none}.nut .x .xf{display:inline-flex;align-items:center;gap:6px}
+  .nut .x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .card.flipping .nut,.card.flipping .nut :is(dt,dd){transition:none!important}
+}
 @media(prefers-reduced-motion:reduce){.nut,.nut dt,.nut dd{transition:none!important;transform:none!important}#intro img{animation:none}}
 
 @media(max-width:600px){
@@ -406,7 +424,7 @@ html.intro header .brand img{visibility:hidden}
   for (const g of ['kajmak','sir']) {
     const dl = N[g].map(([k, v], i) => `<dt style="--i:${i}">${k}</dt><dd style="--i:${i}">${v}</dd>`).join('');
     document.getElementById(g).innerHTML = P.filter(p => p[0] === g).map(([, f, n, d, h]) =>
-      `<article class="card"><div class="nut" id="n-${f}" role="region" aria-label="Нутритивне вредности, ${n}"><button class="x" type="button" aria-label="Затвори">×</button><h5>Нутритивне вредности</h5><dl>${dl}</dl></div><div class="pic"><img src="img/${f}-600.webp" srcset="img/${f}-600.webp 600w, img/${f}.webp 1000w" sizes="(max-width:600px) 90vw, 360px" width="600" height="${h}" alt="${n}, паковање" loading="lazy"><span class="gs" data-g="cback"></span><span class="gs" data-g="cfront"></span></div><div class="txt"><h4>${n}</h4><p>${d}</p><button class="nbtn" type="button" aria-expanded="false" aria-controls="n-${f}">Нутритивне вредности</button><a href="tel:+381614055010"><svg class="i"><use href="#ph"/></svg>Наручите</a></div></article>`
+      `<article class="card"><div class="nut" id="n-${f}" role="region" aria-label="Нутритивне вредности, ${n}"><button class="x" type="button" aria-label="Затвори"><span class="xc">×</span><span class="xf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Окрени</span></button><h5>Нутритивне вредности</h5><dl>${dl}</dl></div><button class="flip" type="button" aria-controls="n-${f}" aria-label="Окрени за нутритивне вредности"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Окрени</button><div class="pic"><img src="img/${f}-600.webp" srcset="img/${f}-600.webp 600w, img/${f}.webp 1000w" sizes="(max-width:600px) 90vw, 360px" width="600" height="${h}" alt="${n}, паковање" loading="lazy"><span class="gs" data-g="cback"></span><span class="gs" data-g="cfront"></span></div><div class="txt"><h4>${n}</h4><p>${d}</p><button class="nbtn" type="button" aria-expanded="false" aria-controls="n-${f}">Нутритивне вредности</button><a href="tel:+381614055010"><svg class="i"><use href="#ph"/></svg>Наручите</a></div></article>`
     ).join('');
   }
 
@@ -441,13 +459,36 @@ html.intro header .brand img{visibility:hidden}
     };
     document.querySelectorAll('.gs').forEach(e => { e.innerHTML = make(e.dataset.g); });
   }
+  const setOpen = (c, open) => {
+    document.querySelectorAll('.card.open').forEach(o => { if (o !== c) { o.classList.remove('open'); o.querySelector('.nbtn').setAttribute('aria-expanded', 'false'); } });
+    c.classList.toggle('open', open); c.querySelector('.nbtn').setAttribute('aria-expanded', String(open));
+  };
+  const mob = matchMedia('(max-width:600px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  const flip = (c, dir = 1) => {
+    if (c.dataset.busy) return;
+    const open = !c.classList.contains('open');
+    if (!mob.matches || still.matches || !c.animate) { setOpen(c, open); return; }
+    c.dataset.busy = 1;
+    const ps = 'perspective(1100px) ';
+    c.animate([{ transform: ps + 'rotateY(0)' }, { transform: ps + `rotateY(${90 * dir}deg) scale(.96)` }], { duration: 230, easing: 'cubic-bezier(.5,0,.9,.6)' }).onfinish = () => {
+      c.classList.add('flipping'); setOpen(c, open);
+      c.animate([{ transform: ps + `rotateY(${-90 * dir}deg) scale(.96)` }, { transform: ps + 'rotateY(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1.15)' }).onfinish = () => {
+        c.classList.remove('flipping'); delete c.dataset.busy;
+      };
+    };
+  };
   document.addEventListener('click', e => {
-    const b = e.target.closest('.nbtn, .nut .x');
-    if (!b) return;
-    const c = b.closest('.card'), open = !c.classList.contains('open');
-    document.querySelectorAll('.card.open').forEach(o => { o.classList.remove('open'); o.querySelector('.nbtn').setAttribute('aria-expanded', 'false'); });
-    if (open) { c.classList.add('open'); c.querySelector('.nbtn').setAttribute('aria-expanded', 'true'); }
+    const b = e.target.closest('.nbtn, .nut .x, .flip');
+    if (b) flip(b.closest('.card'), 1);
   });
+  let sx = 0, sy = 0, sc = null;
+  document.addEventListener('touchstart', e => { sc = e.target.closest('.card'); if (sc) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!sc || !mob.matches) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.6) flip(sc, dx > 0 ? 1 : -1);
+    sc = null;
+  }, { passive: true });
 
   const root = document.documentElement;
   if (root.classList.contains('intro')) {
