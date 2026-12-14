@@ -136,7 +136,7 @@ section{padding:72px 0}
 .card a{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--green);color:var(--cream);text-decoration:none;font-weight:600;font-size:15px}
 .card a:hover{background:var(--deep)}
 .card>.txt{display:flex;flex-direction:column;gap:6px;flex:1}
-@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{padding:14px}.card h4{font-size:21px}.card p{font-size:14px}.card a{padding:8px 12px;font-size:14px}}
+@media(max-width:600px){.grid,.grid.two{grid-template-columns:1fr;gap:18px}.card{padding:16px 16px 18px}.card .pic{aspect-ratio:4/3.1}.card .pic img{max-height:88%;max-width:88%}.card h4{font-size:26px}.card p{font-size:15.5px}}
 
 /* order */
 .order{background:var(--yellow);color:var(--deep)}
@@ -223,7 +223,7 @@ html.intro header .brand img{visibility:hidden}
   .nbtn{display:none}.nut .x{display:none}
 }
 .card{transition:box-shadow .3s}
-@media(max-width:600px){.nut{inset:6px;padding:12px 10px;justify-content:flex-start}.nut dl{font-size:12.5px;line-height:1.25}.nut :is(dt,dd){padding:3px 0}.nut dd{padding-left:6px}.nut h5{font-size:16px;padding-right:34px}}
+@media(max-width:600px){.nut{inset:8px;padding:16px 16px}.nut dl{font-size:14.5px;line-height:1.35}.nut h5{padding-right:40px}}
 @media(prefers-reduced-motion:reduce){.nut,.nut dt,.nut dd{transition:none!important;transform:none!important}#intro img{animation:none}}
 
 @media(max-width:600px){
