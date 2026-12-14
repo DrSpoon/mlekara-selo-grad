@@ -241,6 +241,9 @@ html.intro header .brand img{visibility:hidden}
   .nut .x .xc{display:none}.nut .x .xf{display:inline-flex;align-items:center;gap:6px}
   .nut .x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .card.flipping .nut,.card.flipping .nut :is(dt,dd){transition:none!important}
+  .card:not(.open) .nut{visibility:hidden!important;opacity:0;transition:none!important}
+  .card:not(.open) .nut :is(dt,dd){transition:none!important}
+  .card{-webkit-transform:translateZ(0);backface-visibility:hidden}
 }
 @media(prefers-reduced-motion:reduce){.nut,.nut dt,.nut dd{transition:none!important;transform:none!important}#intro img{animation:none}}
 
@@ -460,7 +463,7 @@ html.intro header .brand img{visibility:hidden}
     document.querySelectorAll('.gs').forEach(e => { e.innerHTML = make(e.dataset.g); });
   }
   const setOpen = (c, open) => {
-    document.querySelectorAll('.card.open').forEach(o => { if (o !== c) { o.classList.remove('open'); o.querySelector('.nbtn').setAttribute('aria-expanded', 'false'); } });
+    if (!mob.matches) document.querySelectorAll('.card.open').forEach(o => { if (o !== c) { o.classList.remove('open'); o.querySelector('.nbtn').setAttribute('aria-expanded', 'false'); } });
     c.classList.toggle('open', open); c.querySelector('.nbtn').setAttribute('aria-expanded', String(open));
   };
   const mob = matchMedia('(max-width:600px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -469,11 +472,12 @@ html.intro header .brand img{visibility:hidden}
     const open = !c.classList.contains('open');
     if (!mob.matches || still.matches || !c.animate) { setOpen(c, open); return; }
     c.dataset.busy = 1;
-    const ps = 'perspective(1100px) ';
+    const ps = 'perspective(2200px) ';
     c.animate([{ transform: ps + 'rotateY(0)' }, { transform: ps + `rotateY(${90 * dir}deg) scale(.96)` }], { duration: 230, easing: 'cubic-bezier(.5,0,.9,.6)' }).onfinish = () => {
       c.classList.add('flipping'); setOpen(c, open);
       c.animate([{ transform: ps + `rotateY(${-90 * dir}deg) scale(.96)` }, { transform: ps + 'rotateY(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1.15)' }).onfinish = () => {
         c.classList.remove('flipping'); delete c.dataset.busy;
+        if (open) { const r = c.getBoundingClientRect(), lim = innerHeight - 96; if (r.bottom > lim) scrollBy({ top: Math.min(r.bottom - lim, r.top - 80), behavior: 'smooth' }); }
       };
     };
   };
@@ -486,7 +490,7 @@ html.intro header .brand img{visibility:hidden}
   document.addEventListener('touchend', e => {
     if (!sc || !mob.matches) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.6) flip(sc, dx > 0 ? 1 : -1);
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 40) flip(sc, dx > 0 ? 1 : -1);
     sc = null;
   }, { passive: true });
 
